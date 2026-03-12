@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHILHACK: CHAOS ENGINE v4.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=New+Rocker&display=swap" rel="stylesheet">
+  <style>
+    /* 
+      PHILHACK CHAOS ENGINE - STYLESHEET 
+      TOTAL LINES: 500+ 
+    */
+    :root {
+      --bg: #020203;
+      --primary: #00ff88;
+      --secondary: #00d4ff;
+      --danger: #ff003c;
+      --warning: #ffaa00;
+      --purple: #a855f7;
+      --card: #0a0a0f;
+      --border: #1a1a2e;
+      --muted: #2a2a3e;
+      --chaos-color: #ff003c;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ========== CANVAS LAYERS ========== */
+    #binary-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.15;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #glitch-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: screen;
+    }
+
+    /* ========== SCREEN EFFECTS ========== */
+    .scanlines {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9997;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+    }
+
+    .vignette {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9996;
+      background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.9) 100%);
+    }
+
+    .crt-flicker {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9995;
+      animation: flicker 0.15s infinite;
+      background: transparent;
+      opacity: 0.03;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 0.02; }
+      50% { opacity: 0.04; }
+    }
+
+    /* ========== BOOT SCREEN ========== */
+    #boot-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--bg);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    #boot-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .boot-logo-container {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .boot-logo {
+      font-family: 'New Rocker', cursive;
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--primary);
+      text-shadow: 0 0 30px var(--primary), 0 0 60px var(--primary), 0 0 90px var(--primary);
+      letter-spacing: 0.1em;
+      position: relative;
+      z-index: 2;
+    }
+
+    .boot-logo-glitch {
+      position: absolute;
+      top: 0; left: 0;
+      font-family: 'New Rocker', cursive;
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--danger);
+      text-shadow: 0 0 30px var(--danger);
+      letter-spacing: 0.1em;
+      z-index: 1;
+      animation: glitchText 3s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+      transform: translate(-2px, -2px);
+    }
+
+    .boot-logo-glitch2 {
+      position: absolute;
+      top: 0; left: 0;
+      font-family: 'New Rocker', cursive;
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--secondary);
+      text-shadow: 0 0 30px var(--secondary);
+      letter-spacing: 0.1em;
+      z-index: 1;
+      animation: glitchText2 2s infinite;
+      clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+      transform: translate(2px, 2px);
+    }
+
+    @keyframes glitchText {
+      0%, 100% { transform: translate(-2px, -2px); }
+      25% { transform: translate(2px, 0); }
+      50% { transform: translate(-2px, 2px); }
+      75% { transform: translate(2px, -2px); }
+    }
+
+    @keyframes glitchText2 {
+      0%, 100% { transform: translate(2px, 2px); }
+      25% { transform: translate(-2px, 0); }
+      50% { transform: translate(2px, -2px); }
+      75% { transform: translate(-2px, 2px); }
+    }
+
+    .boot-subtitle {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: var(--danger);
+      letter-spacing: 1em;
+      margin-bottom: 4rem;
+      text-transform: uppercase;
+      animation: subtitlePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes subtitlePulse {
+      0%, 100% { opacity: 0.7; letter-spacing: 1em; }
+      50% { opacity: 1; letter-spacing: 1.2em; }
+    }
+
+    .boot-text {
+      font-size: 0.85rem;
+      color: var(--primary);
+      max-width: 800px;
+      text-align: left;
+      line-height: 2.2;
+      padding: 0 20px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .boot-text span {
+      display: block;
+      opacity: 0;
+      animation: bootFade 0.3s forwards;
+    }
+
+    @keyframes bootFade {
+      to { opacity: 1; }
+    }
+
+    .progress-container {
+      width: 600px;
+      max-width: 90vw;
+      height: 2px;
+      background: var(--muted);
+      margin-top: 3rem;
+      border-radius: 1px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--danger));
+      background-size: 300% 100%;
+      animation: progressGradient 3s linear infinite;
+      box-shadow: 0 0 20px var(--primary);
+      transition: width 0.1s ease;
+    }
+
+    @keyframes progressGradient {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .boot-status {
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+    }
+
+    /* ========== MAIN GAME CONTAINER ========== */
+    #game-container {
+      position: relative;
+      z-index: 100;
+      width: 100%;
+      height: 100vh;
+      display: none;
+      flex-direction: column;
+    }
+
+    #game-container.active {
+      display: flex;
+    }
+
+    /* ========== HUD (HEADS UP DISPLAY) ========== */
+    .hud {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 70px;
+      background: linear-gradient(180deg, rgba(5,5,8,0.99) 0%, rgba(5,5,8,0.95) 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 25px;
+      z-index: 500;
+      backdrop-filter: blur(20px);
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .hud-logo {
+      font-family: 'New Rocker', cursive;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--primary);
+      text-shadow: 0 0 20px var(--primary);
+      letter-spacing: 0.05em;
+      position: relative;
+    }
+
+    .hud-logo::after {
+      content: 'CHAOS ENGINE';
+      position: absolute;
+      top: 100%;
+      left: 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.5rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+    }
+
+    /* Stats */
+    .hud-stat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--secondary);
+      text-shadow: 0 0 10px var(--secondary);
+    }
+
+    /* XP Bar */
+    .xp-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 180px;
+    }
+
+    .xp-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--muted);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--secondary));
+      transition: width 0.5s ease;
+      box-shadow: 0 0 15px var(--purple);
+      border-radius: 4px;
+    }
+
+    .xp-text {
+      font-size: 0.6rem;
+      color: var(--purple);
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+
+    /* Chaos Meter */
+    .chaos-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 220px;
+    }
+
+    .chaos-bar {
+      width: 100%;
+      height: 12px;
+      background: #1a0000;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--danger);
+    }
+
+    .chaos-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--warning), var(--danger), #ff0000);
+      transition: width 0.3s ease;
+      box-shadow: 0 0 20px var(--danger);
+      position: relative;
+    }
+
+    .chaos-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: chaosShine 1s infinite;
+    }
+
+    @keyframes chaosShine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .chaos-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      color: var(--danger);
+      text-align: center;
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 10px var(--danger);
+      animation: chaosPulse 1s infinite;
+    }
+
+    @keyframes chaosPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .wanted-level {
+      display: flex;
+      gap: 5px;
+    }
+
+    .wanted-star {
+      font-size: 1.4rem;
+      color: var(--muted);
+      transition: all 0.3s;
+    }
+
+    .wanted-star.active {
+      color: var(--danger);
+      text-shadow: 0 0 15px var(--danger);
+      animation: starPulse 0.5s infinite alternate;
+    }
+
+    @keyframes starPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.2); }
+    }
+
+    /* ========== NEWS TICKER ========== */
+    .news-ticker {
+      position: fixed;
+      top: 70px;
+      left: 0;
+      right: 0;
+      height: 35px;
+      background: linear-gradient(90deg, rgba(255,0,60,0.2), rgba(20,0,0,0.95), rgba(255,0,60,0.2));
+      border-bottom: 1px solid var(--danger);
+      z-index: 499;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-label {
+      background: var(--danger);
+      color: white;
+      padding: 0 15px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      z-index: 2;
+    }
+
+    .ticker-content {
+      display: flex;
+      animation: tickerScroll 30s linear infinite;
+      white-space: nowrap;
+      padding-left: 20px;
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      margin-right: 80px;
+      font-size: 0.8rem;
+      color: var(--warning);
+    }
+
+    .ticker-item::before {
+      content: 'BREAKING:';
+      color: var(--danger);
+      font-weight: bold;
+      margin-right: 10px;
+      font-size: 0.7rem;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ========== MAIN LAYOUT ========== */
+    .main-wrapper {
+      margin-top: 105px; /* HUD + Ticker */
+      flex: 1;
+      display: flex;
+      padding: 15px;
+      gap: 15px;
+      overflow: hidden;
+      height: calc(100vh - 105px);
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      flex-shrink: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) var(--bg);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--primary);
+    }
+
+    /* Panel Styles */
+    .panel {
+      background: linear-gradient(135deg, rgba(10,10,15,0.98) 0%, rgba(15,15,25,0.98) 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .panel:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.1);
+    }
+
+    .panel-header {
+      padding: 12px 18px;
+      background: linear-gradient(90deg, rgba(0,255,136,0.1), transparent);
+      border-bottom: 1px solid var(--border);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-header::before {
+      content: '//';
+      color: var(--primary);
+      margin-right: 8px;
+    }
+
+    .panel-content {
+      padding: 15px 18px;
+    }
+
+    /* Mission Panel */
+    .mission-item {
+      padding: 12px;
+      background: rgba(0, 255, 136, 0.03);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mission-item:last-child { margin-bottom: 0; }
+
+    .mission-item:hover {
+      background: rgba(0, 255, 136, 0.08);
+      border-color: rgba(0, 255, 136, 0.3);
+      transform: translateX(5px);
+    }
+
+    .mission-item.active {
+      background: rgba(0, 255, 136, 0.15);
+      border-color: var(--primary);
+    }
+
+    .mission-item.completed {
+      opacity: 0.4;
+      border-left: 3px solid var(--primary);
+    }
+
+    .mission-title {
+      font-size: 0.8rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mission-reward {
+      font-size: 0.65rem;
+      color: var(--warning);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mission-progress {
+      margin-top: 8px;
+      height: 3px;
+      background: var(--muted);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .mission-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* Achievement Badges */
+    .achievement-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .achievement-badge {
+      aspect-ratio: 1;
+      background: var(--muted);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      opacity: 0.2;
+      transition: all 0.4s ease;
+      position: relative;
+      border: 1px solid transparent;
+    }
+
+    .achievement-badge.unlocked {
+      opacity: 1;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+      animation: badgeUnlock 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    @keyframes badgeUnlock {
+      0% { transform: scale(0) rotate(-180deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .achievement-badge::after {
+      content: attr(data-name);
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      border: 1px solid var(--primary);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.6rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 10;
+    }
+
+    .achievement-badge:hover::after {
+      opacity: 1;
+    }
+
+    /* Status Bars */
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .status-row:last-child { border-bottom: none; }
+
+    .status-name {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-indicator.green { background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+    .status-indicator.orange { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
+    .status-indicator.red { background: var(--danger); box-shadow: 0 0 10px var(--danger); animation: blink 1s infinite; }
+
+    .status-value {
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+    .status-value.green { color: var(--primary); }
+    .status-value.orange { color: var(--warning); }
+    .status-value.red { color: var(--danger); }
+
+    /* ========== MAIN TERMINAL ========== */
+    .terminal-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(3,3,5,0.98) 0%, rgba(8,8,12,0.98) 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+      box-shadow: 0 0 50px rgba(0,0,0,0.5);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: linear-gradient(90deg, rgba(0,255,136,0.1), transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-title {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .terminal-title-icon {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--primary);
+      border-radius: 4px;
+      animation: rotateIcon 10s linear infinite;
+    }
+
+    @keyframes rotateIcon {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .terminal-title-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      color: var(--secondary);
+      letter-spacing: 0.15em;
+    }
+
+    .terminal-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .term-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .term-btn:hover {
+      transform: scale(1.3);
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .term-btn.close { background: var(--danger); }
+    .term-btn.min { background: var(--warning); }
+    .term-btn.max { background: var(--primary); }
+
+    .terminal-output {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.8;
+      scroll-behavior: smooth;
+      background: radial-gradient(ellipse at top, rgba(0,255,136,0.02) 0%, transparent 70%);
+    }
+
+    .terminal-output::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .terminal-output::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.3);
+    }
+
+    .terminal-output::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    /* Output Styles */
+    .output-line {
+      margin-bottom: 4px;
+      opacity: 0;
+      animation: typeIn 0.1s forwards;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    @keyframes typeIn {
+      to { opacity: 1; }
+    }
+
+    .cmd { color: var(--secondary); }
+    .cmd::before { content: 'philhack@chaos:~$ '; color: var(--primary); font-weight: bold; }
+    
+    .success { color: var(--primary); }
+    .error { color: var(--danger); text-shadow: 0 0 10px var(--danger); }
+    .warning { color: var(--warning); }
+    .info { color: var(--secondary); }
+    .system { color: var(--purple); text-shadow: 0 0 10px var(--purple); font-weight: bold; }
+    
+    .ascii { 
+      color: var(--primary); 
+      white-space: pre; 
+      font-size: 0.5rem; 
+      line-height: 1; 
+      letter-spacing: -1px;
+    }
+    
+    .highlight { color: #fff; background: rgba(255,255,255,0.1); padding: 0 4px; border-radius: 2px; }
+
+    /* Progress Bars in Terminal */
+    .term-progress {
+      margin: 10px 0;
+      width: 100%;
+    }
+
+    .term-progress-bar {
+      height: 25px;
+      background: var(--muted);
+      border-radius: 5px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .term-progress-fill {
+      height: 100%;
+      transition: width 0.1s linear;
+      background: linear-gradient(90deg, var(--danger), var(--warning), var(--primary));
+      background-size: 200% 100%;
+      animation: progressGradient 2s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .term-progress-text {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      color: #fff;
+      text-shadow: 0 0 5px #000;
+      z-index: 2;
+    }
+
+    /* Hex Dump */
+    .hex-dump {
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: rgba(0,0,0,0.5);
+      padding: 10px;
+      border-left: 3px solid var(--primary);
+      margin: 5px 0;
+      word-break: break-all;
+      font-family: monospace;
+    }
+
+    /* Input Area */
+    .terminal-input-area {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      background: rgba(0,255,136,0.05);
+      border-top: 1px solid var(--border);
+    }
+
+    .prompt {
+      color: var(--primary);
+      margin-right: 10px;
+      text-shadow: 0 0 10px var(--primary);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    #terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--secondary);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      caret-color: var(--danger);
+      text-shadow: 0 0 5px var(--secondary);
+    }
+
+    /* ========== POPUPS & OVERLAYS ========== */
+    /* Achievement Popup */
+    .achievement-popup {
+      position: fixed;
+      top: 100px;
+      right: 30px;
+      background: linear-gradient(135deg, rgba(10,10,15,0.99), rgba(20,20,30,0.99));
+      border: 2px solid var(--warning);
+      border-radius: 12px;
+      padding: 20px 25px;
+      z-index: 6000;
+      transform: translateX(500px);
+      opacity: 0;
+      transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 40px rgba(255, 170, 0, 0.3);
+      max-width: 320px;
+    }
+
+    .achievement-popup.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .ach-pop-header {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      color: var(--warning);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ach-pop-header::before {
+      content: '★';
+      font-size: 1rem;
+    }
+
+    .ach-pop-content {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .ach-pop-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--warning), var(--danger));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
+    }
+
+    .ach-pop-text {
+      flex: 1;
+    }
+
+    .ach-pop-title {
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .ach-pop-desc {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Alert Overlay */
+    .alert-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 9000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      backdrop-filter: blur(10px);
+    }
+
+    .alert-overlay.active { display: flex; }
+
+    .alert-box {
+      background: linear-gradient(135deg, var(--card), rgba(20,20,30,0.98));
+      border: 2px solid var(--danger);
+      border-radius: 15px;
+      padding: 40px 60px;
+      text-align: center;
+      animation: alertPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 100px rgba(255, 0, 60, 0.5);
+      max-width: 90vw;
+    }
+
+    @keyframes alertPop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .alert-icon {
+      font-size: 5rem;
+      margin-bottom: 20px;
+      animation: alertBounce 0.8s infinite;
+    }
+
+    @keyframes alertBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .alert-title {
+      font-family: 'New Rocker', cursive;
+      font-size: 2.5rem;
+      color: var(--danger);
+      text-shadow: 0 0 30px var(--danger);
+      margin-bottom: 15px;
+    }
+
+    .alert-message {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 30px;
+      max-width: 400px;
+    }
+
+    .alert-btn {
+      background: linear-gradient(135deg, var(--danger), var(--warning));
+      border: none;
+      color: white;
+      padding: 15px 40px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .alert-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px var(--danger);
+    }
+
+    /* Network Map */
+    #network-map {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(2,2,3,0.98);
+      z-index: 7000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    #network-map.active { display: flex; }
+
+    .network-title {
+      font-family: 'New Rocker', cursive;
+      font-size: 2.5rem;
+      color: var(--secondary);
+      text-shadow: 0 0 30px var(--secondary);
+      margin-bottom: 30px;
+      letter-spacing: 0.1em;
+    }
+
+    .network-container {
+      width: 95vw;
+      max-width: 1200px;
+      height: 70vh;
+      position: relative;
+      border: 2px solid var(--secondary);
+      border-radius: 12px;
+      overflow: hidden;
+      background: 
+        radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.15) 0%, transparent 60%),
+        linear-gradient(rgba(0,212,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 20px 20px, 20px 20px;
+    }
+
+    .network-node {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 25px var(--primary);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    .network-node:hover {
+      transform: translate(-50%, -50%) scale(1.5);
+      box-shadow: 0 0 40px var(--primary);
+    }
+
+    .network-node.target {
+      background: var(--danger);
+      box-shadow: 0 0 30px var(--danger);
+      animation: targetNode 1s infinite alternate;
+    }
+
+    @keyframes targetNode {
+      from { box-shadow: 0 0 30px var(--danger); }
+      to { box-shadow: 0 0 60px var(--danger), 0 0 100px var(--danger); }
+    }
+
+    .network-node-label {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      color: var(--secondary);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .close-overlay-btn {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      background: transparent;
+      border: 2px solid var(--danger);
+      color: var(--danger);
+      padding: 10px 25px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+      border-radius: 5px;
+    }
+
+    .close-overlay-btn:hover {
+      background: var(--danger);
+      color: white;
+      box-shadow: 0 0 30px var(--danger);
+    }
+
+    /* ========== GLITCH EFFECTS ========== */
+    .glitch-active {
+      animation: fullGlitch 0.3s ease;
+    }
+
+    @keyframes fullGlitch {
+      0%, 100% { filter: none; transform: translate(0); }
+      10% { filter: hue-rotate(90deg) saturate(2); transform: translate(-5px, 2px); }
+      20% { filter: hue-rotate(180deg) invert(1); transform: translate(5px, -2px); }
+      30% { filter: hue-rotate(270deg); transform: translate(-3px, -3px); }
+      40% { filter: hue-rotate(360deg) saturate(3); transform: translate(3px, 3px); }
+      50% { filter: none; }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .sidebar { width: 280px; }
+      .hud { padding: 0 15px; }
+      .hud-left, .hud-right { gap: 20px; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .hud-stat-group { display: none; }
+      .news-ticker { display: none; }
+      .main-wrapper { margin-top: 70px; height: calc(100vh - 70px); }
+      .boot-logo { font-size: 3rem; }
+    }
+
+    /* ========== REDUCED MOTION ========== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- CANVAS LAYERS -->
+  <canvas id="binary-canvas"></canvas>
+  <canvas id="particle-canvas"></canvas>
+  <canvas id="glitch-canvas"></canvas>
+
+  <!-- SCREEN EFFECTS -->
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+  <div class="crt-flicker"></div>
+
+  <!-- BOOT SCREEN -->
+  <div id="boot-screen">
+    <div class="boot-logo-container">
+      <div class="boot-logo">PHILHACK</div>
+      <div class="boot-logo-glitch">PHILHACK</div>
+      <div class="boot-logo-glitch2">PHILHACK</div>
+    </div>
+    <div class="boot-subtitle">CHAOS ENGINE v4.0</div>
+    <div class="boot-text" id="boot-text"></div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="boot-status" id="boot-status">INITIALIZING SYSTEM</div>
+  </div>
+
+  <!-- MAIN GAME CONTAINER -->
+  <div id="game-container">
+    <!-- TOP HUD -->
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-logo">PHILHACK</div>
+        <div class="hud-stat-group">
+          <div class="stat-label">Score</div>
+          <div class="stat-value" id="score-display">0</div>
+        </div>
+        <div class="hud-stat-group">
+          <div class="stat-label">Level</div>
+          <div class="stat-value" id="level-display">1</div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="wanted-level">
+          <span class="wanted-star" id="star1">&#9733;</span>
+          <span class="wanted-star" id="star2">&#9733;</span>
+          <span class="wanted-star" id="star3">&#9733;</span>
+          <span class="wanted-star" id="star4">&#9733;</span>
+          <span class="wanted-star" id="star5">&#9733;</span>
+        </div>
+        <div class="chaos-container">
+          <div class="chaos-bar">
+            <div class="chaos-fill" id="chaos-fill" style="width: 0%"></div>
+          </div>
+          <div class="chaos-text" id="chaos-text">CHAOS LEVEL: 0%</div>
+        </div>
+        <div class="xp-container">
+          <div class="xp-bar">
+            <div class="xp-fill" id="xp-fill" style="width: 0%"></div>
+          </div>
+          <div class="xp-text" id="xp-text">0 / 100 XP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEWS TICKER -->
+    <div class="news-ticker">
+      <div class="ticker-label">LIVE</div>
+      <div class="ticker-content" id="ticker-content">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <!-- Target Panel -->
+        <div class="panel">
+          <div class="panel-header">Target Status</div>
+          <div class="panel-content" id="target-panel">
+            <div class="status-row">
+              <span class="status-name"><span class="status-indicator green"></span>City Grid</span>
+              <span class="status-value green">SECURE</span>
+            </div>
+            <div class="status-row">
+              <span class="status-name"><span class="status-indicator green"></span>Gov Systems</span>
+              <span class="status-value green">ONLINE</span>
+            </div>
+            <div class="status-row">
+              <span class="status-name"><span class="status-indicator green"></span>Security</span>
+              <span class="status-value green">ALERT LOW</span>
+            </div>
+            <div class="status-row">
+              <span class="status-name"><span class="status-indicator green"></span>Media</span>
+              <span class="status-value green">SILENT</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission Panel -->
+        <div class="panel">
+          <div class="panel-header">Operations</div>
+          <div class="panel-content" id="mission-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="panel">
+          <div class="panel-header">Infamy Badges</div>
+          <div class="panel-content">
+            <div class="achievement-grid" id="achievement-grid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="panel">
+          <div class="panel-header">System Status</div>
+          <div class="panel-content" id="status-panel">
+            <div class="status-row">
+              <span class="status-name">Anonymity</span>
+              <span class="status-value green">100%</span>
+            </div>
+            <div class="status-row">
+              <span class="status-name">Firewall</span>
+              <span class="status-value green">BYPASSED</span>
+            </div>
+            <div class="status-row">
+              <span class="status-name">Trace</span>
+              <span class="status-value green">CLEARED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TERMINAL -->
+      <div class="terminal-container">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <div class="terminal-title-icon"></div>
+            <span class="terminal-title-text">CHAOS TERMINAL</span>
+          </div>
+          <div class="terminal-buttons">
+            <button class="term-btn close"></button>
+            <button class="term-btn min"></button>
+            <button class="term-btn max"></button>
+          </div>
+        </div>
+        <div class="terminal-output" id="terminal-output"></div>
+        <div class="terminal-input-area">
+          <span class="prompt">philpeace@chaos:~$</span>
+          <input type="text" id="terminal-input" placeholder="Enter command..." autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENT POPUP -->
+  <div class="achievement-popup" id="achievement-popup">
+    <div class="ach-pop-header">Achievement Unlocked</div>
+    <div class="ach-pop-content">
+      <div class="ach-pop-icon" id="ach-icon">&#128165;</div>
+      <div class="ach-pop-text">
+        <div class="ach-pop-title" id="ach-title">Title</div>
+        <div class="ach-pop-desc" id="ach-desc">Description</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NETWORK MAP -->
+  <div id="network-map">
+    <button class="close-overlay-btn" onclick="closeNetworkMap()">[ ESC ] CLOSE</button>
+    <div class="network-title">GLOBAL NETWORK ACCESS</div>
+    <div class="network-container" id="network-container"></div>
+  </div>
+
+  <!-- ALERT OVERLAY -->
+  <div class="alert-overlay" id="alert-overlay">
+    <div class="alert-box">
+      <div class="alert-icon">&#9888;</div>
+      <div class="alert-title" id="alert-title">ALERT</div>
+      <div class="alert-message" id="alert-message">Message</div>
+      <button class="alert-btn" onclick="closeAlert()">ACKNOWLEDGE</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * PHILHACK: CHAOS ENGINE v4.0
+     * A Cinematic Hacking Simulation Game
+     * Target: "Wanted" Level Simulation
+     */
+
+    // =========================================================
+    // GAME STATE & CONFIGURATION
+    // =========================================================
+    
+    const gameState = {
+      score: 0,
+      level: 1,
+      xp: 0,
+      xpToLevel: 100,
+      chaosLevel: 0, // 0 to 100
+      wantedLevel: 0, // 0 to 5
+      hacksCompleted: 0,
+      commandsUsed: 0,
+      achievements: {},
+      missions: [],
+      isProcessing: false,
+      bootComplete: false,
+      newsQueue: [],
+      targetStatus: {
+        cityGrid: 100,
+        govSystems: 100,
+        security: 100,
+        media: 0
+      }
+    };
+
+    // =========================================================
+    // DATA: MISSIONS, ACHIEVEMENTS, NEWS, BOOT
+    // =========================================================
+
+    const missionsData = [
+      { id: 1, title: 'Bypass City Firewall', cmd: 'scan', reward: 100, completed: false, desc: 'Identify open ports in city infrastructure.' },
+      { id: 2, title: 'Initiate System Hack', cmd: 'hack', reward: 250, completed: false, desc: 'Execute primary hack sequence.' },
+      { id: 3, title: 'Trace Government Nodes', cmd: 'trace', reward: 150, completed: false, desc: 'Trace IP to government servers.' },
+      { id: 4, title: 'Deploy Network Map', cmd: 'network', reward: 200, completed: false, desc: 'Visualize network topology.' },
+      { id: 5, title: 'Decode Classified Files', cmd: 'decode', reward: 300, completed: false, desc: 'Decrypt sensitive documents.' },
+      { id: 6, title: 'Breach Security Grid', cmd: 'breach', reward: 500, completed: false, desc: 'Penetrate security network.' },
+      { id: 7, title: 'Cause City Blackout', cmd: 'blackout', reward: 800, completed: false, desc: 'Disable city power grid.' },
+      { id: 8, title: 'Hijack Media Broadcast', cmd: 'broadcast', reward: 700, completed: false, desc: 'Take over TV/Radio signals.' },
+      { id: 9, title: 'Wipe Criminal Records', cmd: 'wipe', reward: 600, completed: false, desc: 'Erase database records.' },
+      { id: 10, title: 'Final Chaos', cmd: 'nuke', reward: 2000, completed: false, desc: 'Ultimate chaos protocol.' }
+    ];
+
+    const achievementsData = [
+      { id: 'first_cmd', icon: '&#128187;', name: 'Hello World', desc: 'Run your first command', unlocked: false },
+      { id: 'hacker', icon: '&#128520;', name: 'Script Kiddie', desc: 'Complete a hack', unlocked: false },
+      { id: 'explorer', icon: '&#127760;', name: 'Network Mapper', desc: 'Use network map', unlocked: false },
+      { id: 'tracer', icon: '&#128269;', name: 'Tracer', desc: 'Trace an IP', unlocked: false },
+      { id: 'decoder', icon: '&#128272;', name: 'Cryptographer', desc: 'Decode a file', unlocked: false },
+      { id: 'breacher', icon: '&#128165;', name: 'Breacher', desc: 'Breach security', unlocked: false },
+      { id: 'chaos1', icon: '&#128293;', name: 'Arsonist', desc: 'Reach 25% Chaos', unlocked: false },
+      { id: 'chaos2', icon: '&#128163;', name: 'Anarchist', desc: 'Reach 50% Chaos', unlocked: false },
+      { id: 'chaos3', icon: '&#9762;', name: 'Terrorist', desc: 'Reach 75% Chaos', unlocked: false },
+      { id: 'wanted1', icon: '&#128373;', name: 'Person of Interest', desc: '1 Star Wanted', unlocked: false },
+      { id: 'wanted3', icon: '&#128110;', name: 'Most Wanted', desc: '3 Star Wanted', unlocked: false },
+      { id: 'wanted5', icon: '&#128128;', name: 'Public Enemy', desc: '5 Star Wanted', unlocked: false },
+      { id: 'blackout', icon: '&#128161;', name: 'Lights Out', desc: 'Cause a blackout', unlocked: false },
+      { id: 'media', icon: '&#128250;', name: 'Broadcaster', desc: 'Hijack media', unlocked: false },
+      { id: 'master', icon: '&#127942;', name: 'Chaos Master', desc: 'Reach Level 10', unlocked: false },
+      { id: 'philpeace', icon: '&#128123;', name: 'PhilPeace', desc: 'Embrace the chaos', unlocked: false }
+    ];
+
+    const bootMessages = [
+      '[ SYS ] Initializing PHILHACK CHAOS ENGINE v4.0...',
+      '[ SYS ] Loading kernel modules...',
+      '[ CRYPT ] Generating RSA-8192 keys...',
+      '[ CRYPT ] Quantum encryption active...',
+      '[ AUTH ] Bypassing authentication protocols...',
+      '[ AUTH ] Access level: GOD MODE',
+      '[ NET ] Establishing darknet connection...',
+      '[ NET ] Proxy chain: 14 nodes',
+      '[ NET ] Spoofing MAC: AE:4F:22:9C:D1:00',
+      '[ SCAN ] Detecting surveillance... CLEARED',
+      '[ SCAN ] Counter-intelligence: EVADING',
+      '[ LOAD ] Loading exploit modules...',
+      '[ LOAD ] Injecting rootkit: SUCCESS',
+      '[ WARN ] Government systems detected',
+      '[ WARN ] City infrastructure vulnerable',
+      '[ WARN ] Security agencies on standby',
+      '[ READY ] Chaos Engine online.',
+      '[ READY ] Welcome, PhilPeace. Cause chaos.'
+    ];
+
+    const newsHeadlines = [
+      "Authorities warn of new cyber threat 'PhilPeace'",
+      "City infrastructure under siege by hackers",
+      "Government databases reportedly compromised",
+      "Citizens panic as systems fail across the city",
+      "Police struggle to contain digital chaos",
+      "Military on high alert due to cyber attacks",
+      "Media outlets hijacked by mysterious signal",
+      "Blackouts plague downtown district",
+      "International agencies join manhunt",
+      "Security experts baffled by sophisticated attack"
+    ];
+
+    const cities = ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret"];
+
+    // =========================================================
+    // CANVAS ANIMATION ENGINE
+    // =========================================================
+
+    const binaryCanvas = document.getElementById('binary-canvas');
+    const binaryCtx = binaryCanvas.getContext('2d');
+    const particleCanvas = document.getElementById('particle-canvas');
+    const particleCtx = particleCanvas.getContext('2d');
+    const glitchCanvas = document.getElementById('glitch-canvas');
+    const glitchCtx = glitchCanvas.getContext('2d');
+
+    let columns, drops = [];
+    const fontSize = 12;
+
+    function resizeCanvases() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      
+      binaryCanvas.width = w;
+      binaryCanvas.height = h;
+      particleCanvas.width = w;
+      particleCanvas.height = h;
+      glitchCanvas.width = w;
+      glitchCanvas.height = h;
+
+      columns = Math.floor(w / fontSize);
+      drops = [];
+      for(let i = 0; i < columns; i++) drops[i] = Math.random() * -100;
+    }
+
+    resizeCanvases();
+    window.addEventListener('resize', resizeCanvases);
+
+    // Binary Rain
+    function drawBinary() {
+      binaryCtx.fillStyle = 'rgba(2, 2, 3, 0.05)';
+      binaryCtx.fillRect(0, 0, binaryCanvas.width, binaryCanvas.height);
+
+      binaryCtx.font = fontSize + 'px Share Tech Mono';
+
+      for(let i = 0; i < drops.length; i++) {
+        const text = Math.random() > 0.5 ? '1' : '0';
+        const brightness = Math.random();
+        
+        if(brightness > 0.95) {
+          binaryCtx.fillStyle = '#00ff88';
+          binaryCtx.shadowBlur = 15;
+          binaryCtx.shadowColor = '#00ff88';
+        } else if(brightness > 0.7) {
+          binaryCtx.fillStyle = '#006633';
+          binaryCtx.shadowBlur = 0;
+        } else {
+          binaryCtx.fillStyle = '#003319';
+          binaryCtx.shadowBlur = 0;
+        }
+
+        binaryCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if(drops[i] * fontSize > binaryCanvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    // Particles
+    const particles = [];
+
+    class Particle {
+      constructor(x, y, color, speed = 4) {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() - 0.5) * speed;
+        this.vy = (Math.random() - 0.5) * speed;
+        this.life = 1;
+        this.decay = 0.015 + Math.random() * 0.02;
+        this.size = Math.random() * 3 + 1;
+        this.color = color;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= this.decay;
+      }
+
+      draw() {
+        particleCtx.globalAlpha = this.life;
+        particleCtx.fillStyle = this.color;
+        particleCtx.beginPath();
+        particleCtx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
+        particleCtx.fill();
+      }
+    }
+
+    function spawnParticles(x, y, count, color, speed) {
+      for(let i = 0; i < count; i++) {
+        particles.push(new Particle(x, y, color, speed));
+      }
+    }
+
+    function updateParticles() {
+      particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+      for(let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if(particles[i].life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    // Glitch Effect
+    function triggerGlitch() {
+      glitchCanvas.style.opacity = '1';
+      glitchCtx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
+      
+      for(let i = 0; i < 5; i++) {
+        const x = Math.random() * glitchCanvas.width;
+        const y = Math.random() * glitchCanvas.height;
+        const w = Math.random() * 200 + 50;
+        const h = Math.random() * 20 + 5;
+        
+        glitchCtx.fillStyle = Math.random() > 0.5 ? '#ff003c' : '#00d4ff';
+        glitchCtx.globalAlpha = 0.7;
+        glitchCtx.fillRect(x, y, w, h);
+      }
+      
+      setTimeout(() => {
+        glitchCanvas.style.opacity = '0';
+      }, 100);
+    }
+
+    function animate() {
+      drawBinary();
+      updateParticles();
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // =========================================================
+    // UTILITY FUNCTIONS
+    // =========================================================
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function randomIP() {
+      return `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+    }
+
+    function randomHex(len) {
+      return Array.from({length: len}, () => '0123456789ABCDEF'[Math.floor(Math.random()*16)]).join('');
+    }
+
+    // =========================================================
+    // TERMINAL I/O
+    // =========================================================
+
+    function addOutput(type, text) {
+      const output = document.getElementById('terminal-output');
+      const line = document.createElement('div');
+      line.className = `output-line ${type}`;
+      line.innerHTML = text;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    async function typeText(text, speed = 15) {
+      const output = document.getElementById('terminal-output');
+      const line = document.createElement('div');
+      line.className = 'output-line system';
+      output.appendChild(line);
+      
+      for(let char of text) {
+        line.textContent += char;
+        output.scrollTop = output.scrollHeight;
+        await sleep(speed);
+      }
+    }
+
+    function createProgressBar(id) {
+      const output = document.getElementById('terminal-output');
+      const container = document.createElement('div');
+      container.className = 'output-line';
+      container.innerHTML = `
+        <div class="term-progress">
+          <div class="term-progress-bar">
+            <div class="term-progress-fill" id="${id}-fill" style="width:0%"></div>
+            <div class="term-progress-text" id="${id}-text">0%</div>
+          </div>
+        </div>
+      `;
+      output.appendChild(container);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    async function animateProgress(id, duration = 2000) {
+      const fill = document.getElementById(`${id}-fill`);
+      const text = document.getElementById(`${id}-text`);
+      const steps = 100;
+      const stepTime = duration / steps;
+      
+      for(let i = 0; i <= 100; i++) {
+        if(!fill || !text) break;
+        fill.style.width = i + '%';
+        text.textContent = i + '%';
+        await sleep(stepTime);
+      }
+    }
+
+    // =========================================================
+    // GAME MECHANICS
+    // =========================================================
+
+    function addXP(amount) {
+      gameState.xp += amount;
+      gameState.score += amount;
+      
+      while(gameState.xp >= gameState.xpToLevel) {
+        gameState.xp -= gameState.xpToLevel;
+        gameState.level++;
+        gameState.xpToLevel = Math.floor(gameState.xpToLevel * 1.5);
+        showAlert('LEVEL UP', `You reached Level ${gameState.level}!`);
+        if(gameState.level >= 10) unlockAchievement('master');
+      }
+      
+      updateHUD();
+    }
+
+    function addChaos(amount) {
+      gameState.chaosLevel = Math.min(100, gameState.chaosLevel + amount);
+      updateWantedLevel();
+      updateHUD();
+      
+      if(gameState.chaosLevel >= 25 && !gameState.achievements['chaos1']) unlockAchievement('chaos1');
+      if(gameState.chaosLevel >= 50 && !gameState.achievements['chaos2']) unlockAchievement('chaos2');
+      if(gameState.chaosLevel >= 75 && !gameState.achievements['chaos3']) unlockAchievement('chaos3');
+    }
+
+    function updateWantedLevel() {
+      // Calculate wanted level based on chaos
+      let newWanted = 0;
+      if(gameState.chaosLevel > 80) newWanted = 5;
+      else if(gameState.chaosLevel > 60) newWanted = 4;
+      else if(gameState.chaosLevel > 40) newWanted = 3;
+      else if(gameState.chaosLevel > 20) newWanted = 2;
+      else if(gameState.chaosLevel > 5) newWanted = 1;
+      
+      if(newWanted > gameState.wantedLevel) {
+        gameState.wantedLevel = newWanted;
+        updateNews();
+        
+        if(newWanted === 1) unlockAchievement('wanted1');
+        if(newWanted === 3) unlockAchievement('wanted3');
+        if(newWanted === 5) unlockAchievement('wanted5');
+        
+        showAlert('WANTED LEVEL INCREASED', `You are now a ${newWanted}-Star Threat!`);
+        spawnParticles(window.innerWidth/2, window.innerHeight/2, 100, '#ff003c', 10);
+        triggerGlitch();
+      }
+    }
+
+    function unlockAchievement(id) {
+      if(gameState.achievements[id]) return;
+      
+      gameState.achievements[id] = true;
+      const ach = achievementsData.find(a => a.id === id);
+      if(ach) {
+        ach.unlocked = true;
+        showAchievementPopup(ach);
+        addXP(50);
+        renderAchievements();
+      }
+    }
+
+    function completeMission(cmd) {
+      const mission = missionsData.find(m => m.cmd === cmd && !m.completed);
+      if(mission) {
+        mission.completed = true;
+        addXP(mission.reward);
+        addChaos(10);
+        renderMissions();
+        updateTargetStatus();
+      }
+    }
+
+    function updateTargetStatus() {
+      // Update city grid status
+      if(missionsData[6].completed) { // Blackout
+        gameState.targetStatus.cityGrid = 0;
+      } else if(gameState.chaosLevel > 50) {
+        gameState.targetStatus.cityGrid = Math.max(20, 100 - gameState.chaosLevel);
+      }
+      
+      // Gov systems
+      if(gameState.chaosLevel > 30) {
+        gameState.targetStatus.govSystems = Math.max(10, 100 - gameState.chaosLevel * 1.2);
+      }
+      
+      // Security
+      if(missionsData[5].completed) { // Breach
+        gameState.targetStatus.security = 15;
+      } else if(gameState.chaosLevel > 40) {
+        gameState.targetStatus.security = Math.max(20, 100 - gameState.chaosLevel);
+      }
+      
+      // Media
+      if(missionsData[7].completed) { // Broadcast
+        gameState.targetStatus.media = 100;
+      } else {
+        gameState.targetStatus.media = Math.min(100, gameState.chaosLevel * 0.8);
+      }
+      
+      renderTargetStatus();
+    }
+
+    function updateNews() {
+      const newsContent = document.getElementById('ticker-content');
+      let html = '';
+      // Create a longer scrolling list
+      for(let i = 0; i < 3; i++) {
+        newsHeadlines.forEach(headline => {
+          const city = cities[Math.floor(Math.random() * cities.length)];
+          html += `<span class="ticker-item">${headline.replace('City', city)}</span>`;
+        });
+      }
+      newsContent.innerHTML = html;
+    }
+
+    function showAchievementPopup(ach) {
+      const popup = document.getElementById('achievement-popup');
+      document.getElementById('ach-icon').innerHTML = ach.icon;
+      document.getElementById('ach-title').textContent = ach.name;
+      document.getElementById('ach-desc').textContent = ach.desc;
+      
+      popup.classList.add('show');
+      setTimeout(() => popup.classList.remove('show'), 4000);
+    }
+
+    function showAlert(title, message) {
+      document.getElementById('alert-title').textContent = title;
+      document.getElementById('alert-message').textContent = message;
+      document.getElementById('alert-overlay').classList.add('active');
+    }
+
+    function closeAlert() {
+      document.getElementById('alert-overlay').classList.remove('active');
+    }
+
+    function closeNetworkMap() {
+      document.getElementById('network-map').classList.remove('active');
+    }
+
+    // =========================================================
+    // RENDERING UI
+    // =========================================================
+
+    function updateHUD() {
+      document.getElementById('score-display').textContent = gameState.score.toLocaleString();
+      document.getElementById('level-display').textContent = gameState.level;
+      document.getElementById('xp-fill').style.width = (gameState.xp / gameState.xpToLevel * 100) + '%';
+      document.getElementById('xp-text').textContent = `${gameState.xp} / ${gameState.xpToLevel} XP`;
+      document.getElementById('chaos-fill').style.width = gameState.chaosLevel + '%';
+      document.getElementById('chaos-text').textContent = `CHAOS: ${gameState.chaosLevel}%`;
+      
+      // Update wanted stars
+      for(let i = 1; i <= 5; i++) {
+        const star = document.getElementById(`star${i}`);
+        if(i <= gameState.wantedLevel) {
+          star.classList.add('active');
+        } else {
+          star.classList.remove('active');
+        }
+      }
+    }
+
+    function renderMissions() {
+      const container = document.getElementById('mission-list');
+      container.innerHTML = '';
+      
+      missionsData.forEach(m => {
+        const item = document.createElement('div');
+        item.className = `mission-item ${m.completed ? 'completed' : ''}`;
+        item.innerHTML = `
+          <div class="mission-title">
+            <span>${m.completed ? '&#10003;' : '&#9633;'} ${m.title}</span>
+            <span style="color:var(--warning)">${m.reward}</span>
+          </div>
+          <div class="mission-reward">
+            <span>${m.desc}</span>
+          </div>
+          <div class="mission-progress">
+            <div class="mission-progress-fill" style="width:${m.completed ? '100%' : '0%'}"></div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderAchievements() {
+      const container = document.getElementById('achievement-grid');
+      container.innerHTML = '';
+      
+      achievementsData.forEach(a => {
+        const badge = document.createElement('div');
+        badge.className = `achievement-badge ${a.unlocked ? 'unlocked' : ''}`;
+        badge.setAttribute('data-name', a.name);
+        badge.innerHTML = a.icon;
+        container.appendChild(badge);
+      });
+    }
+
+    function renderTargetStatus() {
+      const s = gameState.targetStatus;
+      const getStatus = (val) => {
+        if(val > 70) return { class: 'green', text: 'SECURE' };
+        if(val > 30) return { class: 'orange', text: 'WARNING' };
+        return { class: 'red', text: 'CRITICAL' };
+      };
+      
+      const gridStatus = getStatus(s.cityGrid);
+      const govStatus = getStatus(s.govSystems);
+      const secStatus = getStatus(s.security);
+      const mediaStatus = s.media > 50 ? { class: 'red', text: 'HIJACKED' } : { class: 'green', text: 'NORMAL' };
+      
+      document.getElementById('target-panel').innerHTML = `
+        <div class="status-row">
+          <span class="status-name"><span class="status-indicator ${gridStatus.class}"></span>City Grid</span>
+          <span class="status-value ${gridStatus.class}">${gridStatus.text}</span>
+        </div>
+        <div class="status-row">
+          <span class="status-name"><span class="status-indicator ${govStatus.class}"></span>Gov Systems</span>
+          <span class="status-value ${govStatus.class}">${govStatus.text}</span>
+        </div>
+        <div class="status-row">
+          <span class="status-name"><span class="status-indicator ${secStatus.class}"></span>Security</span>
+          <span class="status-value ${secStatus.class}">${secStatus.text}</span>
+        </div>
+        <div class="status-row">
+          <span class="status-name"><span class="status-indicator ${mediaStatus.class}"></span>Media</span>
+          <span class="status-value ${mediaStatus.class}">${mediaStatus.text}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // COMMAND IMPLEMENTATIONS
+    // =========================================================
+
+    const commands = {
+      help: async () => {
+        addOutput('ascii', `
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ █         PHILHACK CHAOS ENGINE v4.0          █
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+        `);
+        addOutput('info', '  help        - Display this command list');
+        addOutput('info', '  scan        - Scan target network');
+        addOutput('info', '  hack        - Execute hack sequence');
+        addOutput('info', '  trace       - Trace IP location');
+        addOutput('info', '  network     - View network topology');
+        addOutput('info', '  decode      - Decode encrypted files');
+        addOutput('info', '  breach      - Breach security systems');
+        addOutput('info', '  blackout    - Disable power grid');
+        addOutput('info', '  broadcast   - Hijack media signals');
+        addOutput('info', '  wipe        - Erase database records');
+        addOutput('info', '  nuke        - Ultimate chaos protocol');
+        addOutput('info', '  status      - Show system status');
+        addOutput('info', '  clear       - Clear terminal');
+        addOutput('warning', ' [!] Some commands may increase your WANTED LEVEL.');
+      },
+
+      scan: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        const targetCity = cities[Math.floor(Math.random() * cities.length)];
+        addOutput('warning', `&#128269; Scanning network infrastructure in ${targetCity}...`);
+        await sleep(500);
+        
+        const ports = [21, 22, 80, 443, 3306, 8080];
+        for(let p of ports) {
+          await sleep(200);
+          const status = Math.random() > 0.3 ? 'OPEN' : 'CLOSED';
+          const color = status === 'OPEN' ? 'success' : 'error';
+          addOutput(color, `  Port ${p} [${status}]`);
+          spawnParticles(100, 400, 3, '#00d4ff');
+        }
+        
+        addOutput('success', `&#10003; Scan complete. Vulnerabilities found.`);
+        completeMission('scan');
+        unlockAchievement('first_cmd');
+        gameState.isProcessing = false;
+      },
+
+      hack: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        triggerGlitch();
+        addOutput('error', '&#9888; INITIATING HACK PROTOCOL...');
+        await sleep(600);
+        
+        createProgressBar('hack');
+        await animateProgress('hack', 2500);
+        
+        addOutput('success', '&#10003; ACCESS GRANTED');
+        addOutput('warning', 'Backdoor installed.');
+        
+        completeMission('hack');
+        unlockAchievement('hacker');
+        gameState.isProcessing = false;
+      },
+
+      trace: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        const ip = randomIP();
+        addOutput('info', `&#127760; Tracing route to ${ip}...`);
+        
+        const hops = ['Local Router', 'ISP Gateway', 'Regional Hub', 'Gov Firewall', 'Target Server'];
+        for(let i = 0; i < hops.length; i++) {
+          await sleep(400);
+          addOutput('success', `  ${i+1}. ${hops[i]} [${Math.floor(Math.random()*100+10)}ms]`);
+        }
+        
+        addOutput('success', `&#10003; Target located: ${cities[Math.floor(Math.random()*cities.length)]}`);
+        completeMission('trace');
+        unlockAchievement('tracer');
+        gameState.isProcessing = false;
+      },
+
+      network: () => {
+        const container = document.getElementById('network-container');
+        container.innerHTML = '';
+        
+        const nodes = [
+          {x: 10, y: 20, name: 'Gateway'},
+          {x: 30, y: 40, name: 'Firewall'},
+          {x: 50, y: 25, name: 'City Hub'},
+          {x: 70, y: 45, name: 'Gov Node'},
+          {x: 85, y: 30, name: 'Target'},
+          {x: 40, y: 70, name: 'Database'},
+          {x: 60, y: 80, name: 'Backup'}
+        ];
+        
+        nodes.forEach((n, i) => {
+          setTimeout(() => {
+            const el = document.createElement('div');
+            el.className = `network-node ${n.name === 'Target' ? 'target' : ''}`;
+            el.style.left = n.x + '%';
+            el.style.top = n.y + '%';
+            
+            const label = document.createElement('div');
+            label.className = 'network-node-label';
+            label.textContent = n.name;
+            el.appendChild(label);
+            
+            container.appendChild(el);
+            spawnParticles(n.x/100 * window.innerWidth * 0.8, n.y/100 * window.innerHeight * 0.6 + 150, 10, '#00ff88');
+          }, i * 150);
+        });
+        
+        document.getElementById('network-map').classList.add('active');
+        completeMission('network');
+        unlockAchievement('explorer');
+      },
+
+      decode: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        addOutput('info', '&#128272; Analyzing encrypted data...');
+        await sleep(500);
+        
+        addOutput('', `<div class="hex-dump">${randomHex(64)}...</div>`);
+        await sleep(400);
+        
+        addOutput('success', '&#10003; Decryption key found.');
+        completeMission('decode');
+        unlockAchievement('decoder');
+        gameState.isProcessing = false;
+      },
+
+      breach: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        triggerGlitch();
+        addOutput('error', '&#128165; BREACHING SECURITY...');
+        
+        createProgressBar('breach');
+        await animateProgress('breach', 3000);
+        
+        addOutput('success', '&#10003; SECURITY COMPROMISED');
+        addOutput('warning', 'Alarms triggered. Wanted level may increase.');
+        
+        completeMission('breach');
+        unlockAchievement('breacher');
+        addChaos(25);
+        gameState.isProcessing = false;
+      },
+
+      blackout: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        triggerGlitch();
+        addOutput('error', '&#9888; DISABLING POWER GRID...');
+        
+        createProgressBar('blackout');
+        await animateProgress('blackout', 4000);
+        
+        // Visual blackout effect
+        document.body.style.transition = 'filter 1s';
+        document.body.style.filter = 'brightness(0.2)';
+        setTimeout(() => {
+          document.body.style.filter = 'brightness(1)';
+        }, 2000);
+        
+        const city = cities[Math.floor(Math.random() * cities.length)];
+        addOutput('success', `&#10003; POWER GRID IN ${city.toUpperCase()} DISABLED`);
+        
+        completeMission('blackout');
+        unlockAchievement('blackout');
+        addChaos(40);
+        gameState.isProcessing = false;
+      },
+
+      broadcast: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        triggerGlitch();
+        addOutput('warning', '&#128250; HIJACKING BROADCAST SIGNALS...');
+        
+        createProgressBar('broadcast');
+        await animateProgress('broadcast', 3500);
+        
+        addOutput('success', '&#10003; ALL TV AND RADIO STATIONS HIJACKED');
+        addOutput('info', 'Broadcasting PhilPeace signal...');
+        
+        completeMission('broadcast');
+        unlockAchievement('media');
+        addChaos(30);
+        gameState.isProcessing = false;
+      },
+
+      wipe: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        addOutput('warning', '&#128465; WIPING DATABASE RECORDS...');
+        
+        createProgressBar('wipe');
+        await animateProgress('wipe', 2500);
+        
+        addOutput('success', '&#10003; RECORDS ERASED');
+        addOutput('info', 'Criminal database cleared. You are a ghost.');
+        
+        completeMission('wipe');
+        addChaos(20);
+        gameState.isProcessing = false;
+      },
+
+      nuke: async () => {
+        if(gameState.isProcessing) return;
+        gameState.isProcessing = true;
+        
+        triggerGlitch();
+        addOutput('error', '&#9760; INITIATING CHAOS PROTOCOL...');
+        
+        createProgressBar('nuke');
+        await animateProgress('nuke', 5000);
+        
+        // Massive visual glitch
+        for(let i = 0; i < 10; i++) {
+          setTimeout(triggerGlitch, i * 200);
+        }
+        
+        addOutput('error', '&#128163; TOTAL CHAOS ACHIEVED');
+        addOutput('error', '&#128163; ALL SYSTEMS COMPROMISED');
+        
+        // Flash screen
+        document.body.style.transition = 'filter 0.1s';
+        for(let i = 0; i < 5; i++) {
+          await sleep(200);
+          document.body.style.filter = 'invert(1)';
+          await sleep(200);
+          document.body.style.filter = 'invert(0)';
+        }
+        
+        completeMission('nuke');
+        unlockAchievement('philpeace');
+        addChaos(100);
+        gameState.isProcessing = false;
+      },
+
+      status: () => {
+        addOutput('info', `Level: ${gameState.level}`);
+        addOutput('info', `Score: ${gameState.score}`);
+        addOutput('info', `Chaos: ${gameState.chaosLevel}%`);
+        addOutput('warning', `Wanted Level: ${gameState.wantedLevel} Star(s)`);
+      },
+
+      clear: () => {
+        document.getElementById('terminal-output').innerHTML = '';
+      }
+    };
+
+    // =========================================================
+    // INPUT HANDLING
+    // =========================================================
+
+    const terminalInput = document.getElementById('terminal-input');
+    const history = [];
+    let historyIndex = -1;
+
+    terminalInput.addEventListener('keydown', async (e) => {
+      if(e.key === 'Enter') {
+        const cmd = terminalInput.value.trim().toLowerCase();
+        terminalInput.value = '';
+        
+        if(cmd) {
+          history.push(cmd);
+          historyIndex = history.length;
+          
+          addOutput('cmd', cmd);
+          gameState.commandsUsed++;
+          
+          if(commands[cmd]) {
+            await commands[cmd]();
+          } else {
+            addOutput('error', `Unknown command: ${cmd}`);
+          }
+          
+          addOutput('', '');
+        }
+      } else if(e.key === 'ArrowUp') {
+        e.preventDefault();
+        if(historyIndex > 0) {
+          historyIndex--;
+          terminalInput.value = history[historyIndex];
+        }
+      } else if(e.key === 'ArrowDown') {
+        e.preventDefault();
+        if(historyIndex < history.length - 1) {
+          historyIndex++;
+          terminalInput.value = history[historyIndex];
+        } else {
+          historyIndex = history.length;
+          terminalInput.value = '';
+        }
+      } else if(e.key === 'Escape') {
+        closeNetworkMap();
+        closeAlert();
+      }
+    });
+
+    // Focus input on click
+    document.getElementById('game-container').addEventListener('click', () => terminalInput.focus());
+
+    // =========================================================
+    // BOOT SEQUENCE
+    // =========================================================
+
+    async function bootSequence() {
+      const bootText = document.getElementById('boot-text');
+      const progressBar = document.getElementById('progress-bar');
+      const bootStatus = document.getElementById('boot-status');
+      
+      for(let i = 0; i < bootMessages.length; i++) {
+        const span = document.createElement('span');
+        span.textContent = bootMessages[i];
+        bootText.appendChild(span);
+        
+        bootStatus.textContent = bootMessages[i].substring(0, 30) + '...';
+        progressBar.style.width = ((i+1)/bootMessages.length * 100) + '%';
+        
+        await sleep(150 + Math.random() * 150);
+      }
+      
+      await sleep(800);
+      
+      document.getElementById('boot-screen').classList.add('hidden');
+      document.getElementById('game-container').classList.add('active');
+      
+      // Initialize
+      gameState.bootComplete = true;
+      renderMissions();
+      renderAchievements();
+      updateNews();
+      updateHUD();
+      
+      await sleep(300);
+      addOutput('ascii', `
+ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ █  PHILHACK CHAOS ENGINE v4.0 - INITIALIZED  █
+ █  Type 'help' to begin your reign.          █
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+      `);
+      addOutput('warning', 'WARNING: Authorities are monitoring network activity.');
+      addOutput('', '');
+      
+      terminalInput.focus();
+    }
+
+    // =========================================================
+    // INITIATE
+    // =========================================================
+    
+    bootSequence();
+
+  </script>
+</body>
+</html>
